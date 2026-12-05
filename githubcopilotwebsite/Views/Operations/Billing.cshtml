@@ -1,0 +1,39 @@
+@model BillingViewModel
+@{ ViewData["Title"] = "Billing & Payments"; }
+<div class="billing-page">
+    <section class="billing-hero">
+        <div class="billing-hero-copy"><span class="billing-kicker">Financial operations</span><h1>Billing &amp; Payments</h1><p>Manage invoices, payments, and track financial records.</p></div>
+        <div class="billing-hero-art" aria-hidden="true"><span class="billing-card-shape">▤</span><span class="billing-shield">✓</span></div>
+        <div class="billing-period">@DateTime.Today.ToString("MMM 1") - @DateTime.Today.ToString("MMM d, yyyy") <span>⌄</span></div>
+    </section>
+    <section class="billing-stats">
+        <div class="billing-stat billing-stat-blue"><span class="billing-stat-icon">▤</span><div><small>Total invoices</small><strong>@Model.TotalInvoices</strong><span class="billing-trend">↗ +12%</span></div></div>
+        <div class="billing-stat billing-stat-green"><span class="billing-stat-icon">$</span><div><small>Total payments</small><strong>@Model.TotalPayments.ToString("C0")</strong><span class="billing-trend">↗ +15%</span></div></div>
+        <div class="billing-stat billing-stat-purple"><span class="billing-stat-icon">◷</span><div><small>Pending payments</small><strong>@Model.PendingPayments.ToString("C0")</strong><span class="billing-trend">↗ +8%</span></div></div>
+        <div class="billing-stat billing-stat-orange"><span class="billing-stat-icon">▥</span><div><small>Total revenue</small><strong>@Model.TotalInvoiced.ToString("C0")</strong><span class="billing-trend">↗ +20%</span></div></div>
+    </section>
+    <section class="card billing-register">
+        <div class="billing-register-heading"><div class="billing-register-title"><span class="billing-document-icon">▤</span><div><h2>Invoices &amp; Payments</h2><p>View and manage all invoices and payments</p></div></div><form method="get" class="billing-filters"><div class="billing-search"><span>⌕</span><input name="search" value="@Model.Search" placeholder="Search invoice..." /></div><select name="status" onchange="this.form.submit()"><option value="">All status</option><option value="Pending" selected="@(Model.Status == PaymentStatus.Pending)">Pending</option><option value="PartiallyPaid" selected="@(Model.Status == PaymentStatus.PartiallyPaid)">Partially paid</option><option value="Paid" selected="@(Model.Status == PaymentStatus.Paid)">Paid</option></select><button class="btn billing-new-button" type="submit">⌕ <span>Search</span></button></form></div>
+        <div class="table-responsive"><table class="table billing-table"><thead><tr><th>Invoice</th><th>Patient</th><th>Issued</th><th>Amount</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+        @foreach (var invoice in Model.Invoices) { var initials = $"{invoice.Patient.FirstName.FirstOrDefault()}{invoice.Patient.LastName.FirstOrDefault()}"; var balance = invoice.Amount - invoice.PaidAmount; <tr><td><div class="billing-invoice"><span class="billing-invoice-icon">▤</span><div><strong>@invoice.InvoiceNumber</strong><small>@(invoice.Description ?? "Patient services")</small></div></div></td><td><div class="billing-patient"><span>@initials.ToUpperInvariant()</span><strong>@invoice.Patient.FirstName @invoice.Patient.LastName</strong></div></td><td>@invoice.IssuedAt.ToString("MMM d, yyyy")</td><td><strong>@invoice.Amount.ToString("C")</strong></td><td><strong>@balance.ToString("C")</strong><small>Paid @invoice.PaidAmount.ToString("C")</small></td><td><span class="billing-status @(invoice.Status == PaymentStatus.Paid ? "billing-paid" : invoice.Status == PaymentStatus.PartiallyPaid ? "billing-partial" : "billing-pending")"><i></i>@(invoice.Status == PaymentStatus.PartiallyPaid ? "Partially paid" : invoice.Status)</span></td><td><div class="billing-actions"><a href="#invoice-@invoice.Id" class="billing-action-button" title="View invoice" aria-label="View invoice">◉</a>@if (invoice.Status != PaymentStatus.Paid) { <a asp-action="RecordPayment" asp-route-id="@invoice.Id" class="billing-action-button billing-pay-button">Pay</a> }</div></td></tr> }
+        @if (!Model.Invoices.Any()) { <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">¤</div><strong>No invoices found</strong><div>Patient invoices will appear here when available.</div></div></td></tr> }
+        </tbody></table></div>
+        <div class="billing-footer">
+            <span>Showing <strong>@(Model.Invoices.Count == 0 ? 0 : (Model.Page - 1) * Model.PageSize + 1)-@((Model.Page - 1) * Model.PageSize + Model.Invoices.Count)</strong> of <strong>@Model.TotalInvoices</strong> invoices</span>
+            <div class="billing-pagination">
+                @if (Model.HasPreviousPage)
+                {
+                    <a href="@($"{Url.Action("Billing", "Operations")}?search={Uri.EscapeDataString(Model.Search ?? string.Empty)}&amp;status={Model.Status}&amp;pageNumber={Model.Page - 1}")">‹</a>
+                }
+                @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                {
+                    <a class="@(pageNumber == Model.Page ? "active" : "")" href="@($"{Url.Action("Billing", "Operations")}?search={Uri.EscapeDataString(Model.Search ?? string.Empty)}&amp;status={Model.Status}&amp;pageNumber={pageNumber}")">@Html.Raw(pageNumber)</a>
+                }
+                @if (Model.HasNextPage)
+                {
+                    <a href="@($"{Url.Action("Billing", "Operations")}?search={Uri.EscapeDataString(Model.Search ?? string.Empty)}&amp;status={Model.Status}&amp;pageNumber={Model.Page + 1}")">›</a>
+                }
+            </div>
+        </div>
+    </section>
+</div>

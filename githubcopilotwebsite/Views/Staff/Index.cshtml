@@ -1,0 +1,39 @@
+@model IEnumerable<Staff>
+@{ ViewData["Title"] = "Staff"; var staff = Model.ToList(); var activeStaff = staff.Count(x => x.Status == EmploymentStatus.Active); var leaveStaff = staff.Count(x => x.Status == EmploymentStatus.OnLeave); var departments = staff.Select(x => x.Department?.Name).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x).ToList(); var photos = new[] { "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=480&q=85", "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=480&q=85", "https://images.unsplash.com/photo-1582750433449-648ed127bb54?auto=format&fit=crop&w=480&q=85", "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=480&q=85", "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=480&q=85", "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=480&q=85" }; }
+
+<div class="staff-directory">
+    <section class="staff-hero"><div class="staff-hero-copy"><span class="staff-hero-icon">♟</span><div><h1>Staff</h1><p>Manage the people supporting your care teams.</p></div></div><div class="staff-date">▣ @DateTime.Today.ToString("MMM d, yyyy") <span>⌄</span></div></section>
+    <section class="staff-stat-grid">
+        <div class="staff-stat staff-stat-blue"><span>♟</span><div><small>Total Staff</small><strong>@staff.Count</strong></div><b>Live</b></div>
+        <div class="staff-stat staff-stat-green"><span>♟</span><div><small>Active Staff</small><strong>@activeStaff</strong></div><b>Live</b></div>
+        <div class="staff-stat staff-stat-orange"><span>▣</span><div><small>On Leave</small><strong>@leaveStaff</strong></div><b>Live</b></div>
+        <div class="staff-stat staff-stat-purple"><span>♟</span><div><small>Departments</small><strong>@departments.Count</strong></div><b>Live</b></div>
+    </section>
+    <section class="staff-register">
+        <header class="staff-register-heading"><div><h2><span>♟</span> Staff Directory</h2><p>View and manage hospital staff members.</p></div><div class="staff-tools"><form asp-action="Index" method="get" class="staff-search"><span class="search-glyph"></span><input name="search" value="@ViewBag.Search" placeholder="Search staff..." /></form><select id="staffDepartmentFilter" class="staff-select"><option value="">All Departments</option>@foreach (var department in departments) { <option value="@department">@department</option> }</select><a asp-action="Create" class="staff-add-button">＋ Add Staff</a></div></header>
+        @if (staff.Count == 0)
+        {
+            <div class="staff-empty">No staff records found.</div>
+        }
+        else
+        {
+            <div class="staff-card-grid">
+                @foreach (var member in staff.Select((item, index) => new { item, index }))
+                {
+                    var statusClass = member.item.Status == EmploymentStatus.Active ? "staff-active" : member.item.Status == EmploymentStatus.OnLeave ? "staff-leave" : "staff-inactive";
+                    <article class="staff-card" data-department="@member.item.Department?.Name">
+                        <div class="staff-card-head"><img src="@photos[member.index % photos.Length]" alt="Professional portrait of @member.item.FirstName @member.item.LastName" loading="lazy" /><span class="staff-status @statusClass"><i></i>@member.item.Status</span></div>
+                        <div class="staff-card-body"><h3>@member.item.FirstName @member.item.LastName</h3><span class="staff-id">@member.item.StaffNumber</span><div class="staff-designation">@member.item.Designation</div><div class="staff-department">▦ @(member.item.Department?.Name ?? "Unassigned")</div><div class="staff-contact"><span>✉ @(member.item.Email ?? "Not provided")</span><span>⌕ @(member.item.Phone ?? "Not provided")</span></div><div class="staff-joined"><span>▣ Joining date</span><strong>@member.item.JoiningDate.ToString("MMM d, yyyy")</strong></div></div>
+                        <footer class="staff-card-actions"><a asp-action="Details" asp-route-id="@member.item.Id" class="staff-view-button">◉ View</a><a asp-action="Edit" asp-route-id="@member.item.Id" class="staff-edit-button">✎ Edit</a></footer>
+                    </article>
+                }
+            </div>
+        }
+        <footer class="staff-directory-footer"><span>Showing <strong>@staff.Count</strong> of @staff.Count staff members</span><div class="staff-pagination"><a>‹</a><a class="current">1</a><a>›</a></div></footer>
+    </section>
+</div>
+@section Scripts {
+<script>
+const staffDepartmentFilter = document.getElementById('staffDepartmentFilter'); staffDepartmentFilter?.addEventListener('change', function () { document.querySelectorAll('.staff-card[data-department]').forEach(card => card.hidden = this.value && card.dataset.department !== this.value); });
+</script>
+}

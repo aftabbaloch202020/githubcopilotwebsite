@@ -1,0 +1,22 @@
+@model Doctor
+@{ ViewData["Title"] = "Doctor profile"; }
+
+<div class="doctor-details-page">
+    <a asp-action="Index" class="back-link">← Doctors</a>
+    <div class="doctor-details-card">
+        <img src="@ViewBag.PhotoUrl" alt="Professional portrait of Dr. @Model.FirstName @Model.LastName" class="doctor-details-photo" />
+        <div class="doctor-details-content">
+            <span class="doctor-status @(Model.IsActive ? "is-active" : "is-inactive")"><i></i>@(Model.IsActive ? "Active" : "Inactive")</span>
+            <h1>Dr. @Model.FirstName @Model.LastName</h1>
+            <h2>@Model.Specialty</h2>
+            <p>@(Model.Qualifications ?? $"Dedicated {Model.Specialty.ToLowerInvariant()} providing thoughtful patient care.")</p>
+            <dl>
+                <dt>Phone</dt><dd>@(Model.Phone ?? "Not provided")</dd>
+                <dt>Email</dt><dd>@(Model.Email ?? "Not provided")</dd>
+                <dt>Medical license</dt><dd>@(Model.LicenseNumber ?? "Not provided")</dd>
+                <dt>Total appointments</dt><dd>@ViewBag.AppointmentCount</dd>
+            </dl>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="doctors-add-button">Edit Profile <span>→</span></a>
+        </div>
+    </div>
+</div>

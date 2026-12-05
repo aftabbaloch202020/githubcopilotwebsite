@@ -1,0 +1,83 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MediCare HMS</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/githubcopilotwebsite.styles.css" asp-append-version="true" />
+</head>
+<body>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <main class="auth-only-page" role="main">@RenderBody()</main>
+    }
+    else
+    {
+    <div class="app-shell">
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="brand-lockup">
+                <a asp-controller="Dashboard" asp-action="Index" class="brand-link">
+                    <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="brand-copy"><strong>Medi<span>Care</span></strong><small>Hospital Management</small></span>
+                </a>
+                <button class="sidebar-close d-lg-none" type="button" data-sidebar-close aria-label="Close navigation">&times;</button>
+            </div>
+            <div class="sidebar-caption"><span class="caption-icon">⠿</span>Workspace</div>
+            <nav class="sidebar-nav" aria-label="Main navigation">
+                <a class="sidebar-link" asp-controller="Dashboard" asp-action="Index" data-nav-controller="Dashboard"><span class="nav-icon nav-home" aria-hidden="true">⌂</span><span>Overview</span></a>
+                <a class="sidebar-link" asp-controller="Patients" asp-action="Index" data-nav-controller="Patients"><span class="nav-icon nav-person" aria-hidden="true">♙</span><span>Patients</span></a>
+                <a class="sidebar-link" asp-controller="Doctors" asp-action="Index" data-nav-controller="Doctors"><span class="nav-icon nav-doctor" aria-hidden="true">✚</span><span>Doctors</span></a>
+                <a class="sidebar-link" asp-controller="Staff" asp-action="Index" data-nav-controller="Staff"><span class="nav-icon nav-staff" aria-hidden="true">♟</span><span>Staff</span></a>
+                <a class="sidebar-link" asp-controller="Operations" asp-action="Appointments" data-nav-action="Appointments"><span class="nav-icon nav-clock" aria-hidden="true">◷</span><span>Appointments</span><span class="nav-pulse"></span></a>
+                <a class="sidebar-link" asp-controller="Departments" asp-action="Index" data-nav-controller="Departments"><span class="nav-icon nav-grid" aria-hidden="true">▦</span><span>Departments</span></a>
+                <a class="sidebar-link" asp-controller="Operations" asp-action="Admissions" data-nav-action="Admissions"><span class="nav-icon nav-bed" aria-hidden="true">▣</span><span>Admissions</span></a>
+                <a class="sidebar-link" asp-controller="Laboratory" asp-action="Index" data-nav-controller="Laboratory"><span class="nav-icon nav-lab" aria-hidden="true">♧</span><span>Laboratory</span></a>
+            </nav>
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-caption"><span class="caption-icon">⚙</span>Administration</div>
+            <nav class="sidebar-nav" aria-label="Administration navigation">
+                <a class="sidebar-link" asp-controller="Operations" asp-action="Billing" data-nav-action="Billing"><span class="nav-icon nav-billing" aria-hidden="true">▤</span><span>Billing &amp; payments</span></a>
+                <a class="sidebar-link" asp-controller="Operations" asp-action="Medicines" data-nav-action="Medicines"><span class="nav-icon nav-pharmacy" aria-hidden="true">✧</span><span>Pharmacy</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="support-card"><span class="support-icon" aria-hidden="true">◉</span><div><strong>Need support?</strong><small>Contact our support team</small><a href="mailto:support@medicare.local" class="support-button">Get Help <span>→</span></a></div></div>
+                <div class="sidebar-meta">MediCare HMS <span>v1.0</span></div>
+            </div>
+        </aside>
+        <div class="sidebar-backdrop" data-sidebar-close></div>
+        <div class="app-main">
+            <header class="topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="menu-toggle" type="button" data-sidebar-open aria-label="Open navigation"><span></span><span></span><span></span></button>
+                    <div class="topbar-context"><span class="eyebrow">MediCare HMS</span><span class="topbar-date">@DateTime.Today.ToString("dddd, MMMM d, yyyy")</span></div>
+                </div>
+                <div class="topbar-actions">
+                    <button class="icon-button" type="button" aria-label="Search"><span class="search-glyph"></span></button>
+                    <button class="icon-button notification-button" type="button" aria-label="Notifications"><span class="bell-glyph"></span><i></i></button>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="user-menu">
+                            <span class="avatar">@(User.Identity.Name?.Substring(0, 1).ToUpperInvariant() ?? "U")</span>
+                            <div class="user-details"><strong>@User.Identity.Name</strong><small>Care team member</small></div>
+                            <span class="chevron">⌄</span>
+                        </div>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form"><button class="btn btn-link" type="submit">Sign out</button></form>
+                    }
+                </div>
+            </header>
+            <main role="main" class="page-content">
+                @if (TempData["Success"] is string success) { <div class="alert alert-success app-alert" role="alert"><span class="alert-check">✓</span>@success<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div> }
+                @RenderBody()
+            </main>
+            <footer class="app-footer"><span>&copy; 2026 MediCare Health Systems</span><span>Secure clinical operations platform</span></footer>
+        </div>
+    </div>
+    }
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

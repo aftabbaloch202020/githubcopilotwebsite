@@ -1,0 +1,22 @@
+@model PharmacyInventoryViewModel
+@{ ViewData["Title"] = "Pharmacy"; }
+<div class="pharmacy-page">
+    <div class="pharmacy-hero">
+        <div><span class="pharmacy-kicker">Pharmacy operations</span><h1>Medicine inventory</h1><p>Keep essential medicines visible, available, and ready for every patient.</p></div>
+        <a class="btn pharmacy-hero-button" asp-action="AddMedicine">+ Add medicine</a>
+    </div>
+    @if (TempData["Success"] is string message) { <div class="alert alert-success pharmacy-alert">@message</div> }
+    <div class="pharmacy-stats">
+        <div class="pharmacy-stat"><span class="pharmacy-stat-icon pharmacy-blue">▦</span><div><small>Total medicines</small><strong>@Model.TotalMedicines</strong><span>Active catalog items</span></div></div>
+        <div class="pharmacy-stat"><span class="pharmacy-stat-icon pharmacy-green">✓</span><div><small>In stock</small><strong>@Model.InStockCount</strong><span>Healthy stock levels</span></div></div>
+        <div class="pharmacy-stat"><span class="pharmacy-stat-icon pharmacy-orange">!</span><div><small>Low stock</small><strong>@Model.LowStockCount</strong><span>Needs attention</span></div></div>
+        <div class="pharmacy-stat"><span class="pharmacy-stat-icon pharmacy-purple">$</span><div><small>Stock value</small><strong>@Model.TotalStockValue.ToString("C0")</strong><span>Current inventory value</span></div></div>
+    </div>
+    <div class="card pharmacy-card">
+        <div class="pharmacy-toolbar"><div><h2>Inventory register</h2><p>Search, filter, and manage pharmacy products.</p></div><form method="get" class="pharmacy-filters"><div class="pharmacy-search"><span>⌕</span><input name="search" value="@Model.Search" placeholder="Search medicine, category..." /></div><select name="category" onchange="this.form.submit()"><option value="">All categories</option>@foreach (var category in Model.Categories) { <option value="@category" selected="@(Model.Category == category)">@category</option> }</select><button class="btn btn-primary" type="submit">Search</button></form></div>
+        <div class="table-responsive"><table class="table pharmacy-table"><thead><tr><th>Medicine</th><th>Category &amp; dosage</th><th>Stock level</th><th>Unit price</th><th>Expiry</th><th>Status</th><th></th></tr></thead><tbody>
+        @foreach (var m in Model.Medicines) { var image = m.Category?.ToLowerInvariant() switch { "antibiotic" => "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=120&q=80", "pain relief" => "https://images.unsplash.com/photo-1471864190281-a93a3070b6de?auto=format&fit=crop&w=120&q=80", _ => "https://images.unsplash.com/photo-1550572017-edd951b55104?auto=format&fit=crop&w=120&q=80" }; var stockWidth = Math.Min(Math.Max(m.StockQuantity, 0), 100); <tr><td><div class="pharmacy-medicine"><img src="@image" alt="" onerror="this.src='https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=120&q=80'" /><div><strong>@m.Name</strong><small>@(m.Manufacturer ?? "Manufacturer not specified")</small></div></div></td><td><strong>@(m.Category ?? "Uncategorized")</strong><small>@(m.Dosage ?? "Dosage not specified")</small></td><td><div class="pharmacy-stock"><div><strong class="@(m.StockQuantity < 10 ? "pharmacy-low" : "")">@m.StockQuantity</strong><span>units</span></div><div class="pharmacy-stock-bar"><i style="width:@stockWidth%"></i></div></div></td><td><strong>@m.UnitPrice.ToString("C")</strong></td><td>@(m.ExpiryDate?.ToString("MMM d, yyyy") ?? "Not specified")</td><td><span class="pharmacy-status @(m.StockQuantity < 10 ? "pharmacy-status-low" : "pharmacy-status-good")">@(m.StockQuantity < 10 ? "Low stock" : "In stock")</span></td><td><div class="pharmacy-actions"><a asp-action="EditMedicine" asp-route-id="@m.Id" title="Edit">✎</a>@if (User.IsInRole("Administrator")) { <form asp-action="DeleteMedicine" asp-route-id="@m.Id" method="post" onsubmit="return confirm('Remove this medicine from inventory?');"><button type="submit" title="Delete">×</button></form> }</div></td></tr> }
+        @if (!Model.Medicines.Any()) { <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">✧</div><strong>No medicines found</strong><div>Adjust your search or add a new medicine to the inventory.</div></div></td></tr> }
+        </tbody></table></div>
+    </div>
+</div>

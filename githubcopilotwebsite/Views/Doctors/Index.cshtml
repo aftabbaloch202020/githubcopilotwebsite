@@ -1,0 +1,104 @@
+@model DoctorsPageViewModel
+@{ ViewData["Title"] = "Doctors"; }
+
+<div class="doctors-page">
+    <div class="doctors-heading">
+        <div>
+            <div class="doctors-eyebrow"><span>♧</span> Our Medical Team</div>
+            <h1>Doctors</h1>
+            <p>Skilled and experienced doctors are here to take care of you.</p>
+        </div>
+        <a asp-action="Create" class="doctors-add-button"><span>♟</span> Add Doctor</a>
+    </div>
+
+    <div class="doctor-summary-grid">
+        <div class="doctor-summary-card summary-blue"><span class="summary-icon">♟</span><div><strong>@Model.ActiveDoctors</strong><small>Active Doctors</small></div><b>↑ +1</b></div>
+        <div class="doctor-summary-card summary-purple"><span class="summary-icon">▣</span><div><strong>@Model.SpecialtyCount</strong><small>Specializations</small></div><b>↑ +1</b></div>
+        <div class="doctor-summary-card summary-green"><span class="summary-icon">✓</span><div><strong>@Model.AvailableDoctors</strong><small>Available Doctors</small></div><b>Today</b></div>
+    </div>
+
+    <form asp-action="Index" method="get" class="doctor-toolbar">
+        <div class="doctor-search"><span class="search-glyph"></span><input name="search" value="@Model.Search" placeholder="Search doctors by name, specialization or license..." /></div>
+        <select name="specialty" class="doctor-filter">
+            <option value="">All Specializations</option>
+            @foreach (var specialty in Model.Specialties)
+            {
+                @if (specialty == Model.Specialty)
+                {
+                    <option value="@specialty" selected>@specialty</option>
+                }
+                else
+                {
+                    <option value="@specialty">@specialty</option>
+                }
+            }
+        </select>
+        <select name="active" class="doctor-filter">
+            <option value="">All Status</option>
+            @if (Model.Active == true)
+            {
+                <option value="true" selected>Active</option>
+            }
+            else
+            {
+                <option value="true">Active</option>
+            }
+            @if (Model.Active == false)
+            {
+                <option value="false" selected>Inactive</option>
+            }
+            else
+            {
+                <option value="false">Inactive</option>
+            }
+        </select>
+        <button class="doctor-view-toggle active" type="button" aria-label="Grid view">▦</button>
+        <button class="doctor-view-toggle" type="button" aria-label="List view">▤</button>
+    </form>
+
+    @if (Model.Doctors.Count == 0)
+    {
+        <div class="doctor-empty">No doctors match the selected search and filters.</div>
+    }
+    else
+    {
+        <div class="doctor-card-grid">
+            @foreach (var doctor in Model.Doctors)
+            {
+                <article class="doctor-profile-card">
+                    <div class="doctor-card-top">
+                        <img src="@doctor.PhotoUrl" alt="Professional portrait of @doctor.Name" class="doctor-photo" loading="lazy" />
+                        <div class="doctor-card-info">
+                            <span class="doctor-status @(doctor.IsActive ? "is-active" : "is-inactive")"><i></i>@(doctor.IsActive ? "Active" : "Inactive")</span>
+                            <h2>@doctor.Name</h2>
+                            <div class="doctor-specialty"><span>♧</span> @doctor.Specialty</div>
+                            <p>@doctor.Description</p>
+                        </div>
+                    </div>
+                    <div class="doctor-contact-list">
+                        <div><span>⌕</span>@doctor.Phone</div>
+                        <div><span>✉</span>@doctor.Email</div>
+                        <div><span>▣</span>@doctor.LicenseNumber</div>
+                    </div>
+                    <div class="doctor-card-footer">
+                        <div class="doctor-appointments"><span>▦</span><strong>@doctor.AppointmentCount</strong><small>Appointments</small></div>
+                        <a asp-action="Details" asp-route-id="@doctor.Id" class="doctor-profile-button">View Profile <span>→</span></a>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+
+    <div class="doctor-pagination-row">
+        <span>Showing <strong>@((Model.Page - 1) * Model.PageSize + (Model.Doctors.Count == 0 ? 0 : 1))–@((Model.Page - 1) * Model.PageSize + Model.Doctors.Count)</strong> of @Model.TotalDoctors doctors</span>
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="doctor-pagination" aria-label="Doctor pages">
+                @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                {
+                    <a class="@(pageNumber == Model.Page ? "current" : "")" asp-action="Index" asp-route-page="@pageNumber" asp-route-search="@Model.Search" asp-route-specialty="@Model.Specialty" asp-route-active="@Model.Active">@pageNumber</a>
+                }
+            </nav>
+        }
+    </div>
+</div>

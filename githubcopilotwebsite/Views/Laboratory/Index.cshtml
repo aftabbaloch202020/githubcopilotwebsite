@@ -1,0 +1,27 @@
+@model IEnumerable<LaboratoryTest>
+@{ ViewData["Title"] = "Laboratory"; var tests = Model.ToList(); var completed = tests.Count(x => x.Status == LaboratoryStatus.Completed); var pending = tests.Count(x => x.Status == LaboratoryStatus.Ordered || x.Status == LaboratoryStatus.InProgress); }
+
+<div class="care-directory laboratory-directory">
+    <section class="care-hero laboratory-hero"><div class="care-hero-copy"><span class="care-hero-icon">♧</span><div><h1>Laboratory</h1><p>Track tests, results, and diagnostic workflows.</p></div></div><div class="care-date">▣ @DateTime.Today.ToString("MMM d, yyyy") <span>⌄</span></div></section>
+    <section class="care-stat-grid">
+        <div class="care-stat stat-blue"><span>♧</span><div><small>Total Tests</small><strong>@tests.Count</strong></div><b>Live</b></div>
+        <div class="care-stat stat-green"><span>✓</span><div><small>Completed</small><strong>@completed</strong></div><b>Live</b></div>
+        <div class="care-stat stat-orange"><span>◷</span><div><small>Pending</small><strong>@pending</strong></div><b>Live</b></div>
+        <div class="care-stat stat-purple"><span>▥</span><div><small>Test Records</small><strong>@tests.Count</strong></div><b>Live</b></div>
+    </section>
+    <section class="care-table-panel">
+        <header class="care-table-heading"><div><h2><span>♧</span> Lab Test Records</h2><p>Manage laboratory tests and results.</p></div><div class="care-table-tools"><div class="care-search"><span class="search-glyph"></span><input id="labSearch" value="@ViewBag.Search" placeholder="Search tests..." /></div><select id="labStatus" class="care-select"><option value="">All Status</option>@foreach (var status in Enum.GetValues<LaboratoryStatus>()) { <option value="@status">@status</option> }</select><a asp-action="Create" class="care-primary-button">＋ New Test</a></div></header>
+        <div class="table-responsive"><table id="labTable" class="table care-table"><thead><tr><th>Test ID</th><th>Patient</th><th>Test Name</th><th>Test Date</th><th>Result</th><th>Status</th><th>Action</th></tr></thead><tbody>
+        @foreach (var test in tests)
+        {
+            <tr data-status="@test.Status"><td class="care-record">@test.TestNumber</td><td><div class="care-name-cell"><span class="care-avatar">@test.Patient.FirstName.FirstOrDefault()@test.Patient.LastName.FirstOrDefault()</span><span><strong>@test.Patient.FirstName @test.Patient.LastName</strong><small>PID: @test.Patient.MedicalRecordNumber</small></span></div></td><td><strong>@test.TestName</strong><small>@(test.Category ?? "General")</small></td><td>@test.TestDate.ToString("MMM d, yyyy")</td><td class="care-result">@(test.Result ?? "-")</td><td><span class="care-status @(test.Status == LaboratoryStatus.Completed ? "care-active" : test.Status == LaboratoryStatus.Cancelled ? "care-inactive" : "care-info")"><i></i>@test.Status</span></td><td><div class="care-actions"><a asp-action="Edit" asp-route-id="@test.Id" class="care-primary-small">◉ View</a><button type="button" class="care-outline-button" onclick="window.print()">▣ Print</button></div></td></tr>
+        }
+        @if (!tests.Any()) { <tr><td colspan="7"><div class="care-empty">No laboratory tests found.</div></td></tr> }
+        </tbody></table></div><footer class="care-table-footer"><span>Showing <strong>1 to @tests.Count</strong> of @tests.Count records</span><div class="care-pagination"><a>‹</a><a class="current">1</a><a>›</a></div></footer>
+    </section>
+</div>
+@section Scripts {
+<script>
+const labSearch = document.getElementById('labSearch'), labStatus = document.getElementById('labStatus'); function filterLab() { const q = (labSearch?.value || '').toLowerCase(); const status = labStatus?.value || ''; document.querySelectorAll('#labTable tbody tr[data-status]').forEach(row => row.hidden = (q && !row.textContent.toLowerCase().includes(q)) || (status && row.dataset.status !== status)); } labSearch?.addEventListener('input', filterLab); labStatus?.addEventListener('change', filterLab); filterLab();
+</script>
+}

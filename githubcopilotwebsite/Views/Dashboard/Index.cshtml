@@ -1,0 +1,88 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Overview";
+    var maxTrend = Model.AppointmentTrend.Any() ? Math.Max(1, Model.AppointmentTrend.Max(x => x.Value)) : 1;
+    var trendPoints = string.Join(" ", Model.AppointmentTrend.Select((point, index) => $"{35 + index * 138},{178 - point.Value / (double)maxTrend * 132:0}"));
+    var departmentColors = new[] { "#287cf0", "#55c6a5", "#9574e9", "#ffb64d", "#cbdcf5" };
+    var departmentStops = new List<string>();
+    var departmentOffset = 0;
+    for (var index = 0; index < Model.DepartmentDistribution.Count; index++)
+    {
+        var slice = Model.DepartmentDistribution[index];
+        departmentStops.Add($"{departmentColors[index % departmentColors.Length]} {departmentOffset}% {departmentOffset + slice.Percentage}%");
+        departmentOffset += slice.Percentage;
+    }
+    if (departmentStops.Count == 0) { departmentStops.Add("#dce8f8 0% 100%"); }
+}
+
+<div class="overview-page">
+    <section class="overview-welcome">
+        <div class="welcome-copy"><span class="welcome-icon">♧</span><div><h1>Welcome back, @User.Identity?.Name!</h1><p>Here's what's happening at MediCare Hospital today.</p></div></div>
+        <div class="overview-date">▣ @DateTime.Today.ToString("ddd, MMM d, yyyy") <span>⌄</span></div>
+    </section>
+
+    <section class="overview-stat-grid">
+        <div class="overview-stat stat-patients"><span class="overview-stat-icon">♟</span><div><small>Total Patients</small><strong>@Model.TotalPatients.ToString("N0")</strong></div><b>↑ @Model.PatientChangePercent.ToString("0")%</b></div>
+        <div class="overview-stat stat-doctors"><span class="overview-stat-icon">♟</span><div><small>Active Doctors</small><strong>@Model.TotalDoctors.ToString("N0")</strong></div><b>↑ @Model.DoctorChangePercent.ToString("0")%</b></div>
+        <div class="overview-stat stat-appointments"><span class="overview-stat-icon">▣</span><div><small>Appointments Today</small><strong>@Model.AppointmentsToday.ToString("N0")</strong></div><b>↑ @Model.AppointmentChangePercent.ToString("0")%</b></div>
+        <div class="overview-stat stat-earnings"><span class="overview-stat-icon">$</span><div><small>Total Earnings</small><strong>@Model.TotalEarnings.ToString("C0")</strong></div><b>↑ @Model.EarningsChangePercent.ToString("0")%</b></div>
+    </section>
+
+    <section class="overview-main-grid">
+        <article class="overview-panel appointment-panel">
+            <header class="overview-panel-header"><div><h2><span class="panel-title-icon">▥</span> Appointment Statistics</h2><p>Last @Model.AppointmentRange days appointment trend</p></div><nav class="range-tabs"><a class="@(Model.AppointmentRange == 7 ? "selected" : "")" asp-action="Index" asp-route-range="7">7D</a><a class="@(Model.AppointmentRange == 30 ? "selected" : "")" asp-action="Index" asp-route-range="30">30D</a><a class="@(Model.AppointmentRange == 90 ? "selected" : "")" asp-action="Index" asp-route-range="90">90D</a></nav></header>
+            <div class="line-chart-wrap">
+                <div class="chart-y-labels"><span>@maxTrend</span><span>@(maxTrend / 2)</span><span>0</span></div>
+                <svg class="appointment-line-chart" viewBox="0 0 900 220" preserveAspectRatio="none" role="img" aria-label="Appointment trend chart">
+                    <defs><linearGradient id="trendFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3288f5" stop-opacity=".28" /><stop offset="1" stop-color="#3288f5" stop-opacity=".02" /></linearGradient></defs>
+                    <path class="chart-area" d="M @trendPoints L 863,200 L 35,200 Z" />
+                    <polyline class="chart-line" points="@trendPoints" />
+                    @foreach (var point in Model.AppointmentTrend.Select((item, index) => new { item, index }))
+                    {
+                        <circle class="chart-dot" cx="@(35 + point.index * 138)" cy="@(178 - point.item.Value / (double)maxTrend * 132)" r="5" />
+                    }
+                    @for (var grid = 0; grid < 4; grid++) { <line class="chart-grid-line" x1="35" x2="863" y1="@(20 + grid * 60)" y2="@(20 + grid * 60)" /> }
+                </svg>
+                <div class="chart-x-labels">@foreach (var point in Model.AppointmentTrend) { <span>@point.Label</span> }</div>
+            </div>
+        </article>
+
+        <article class="overview-panel department-panel">
+            <header class="overview-panel-header"><div><h2><span class="panel-title-icon purple-icon">◕</span> Department Distribution</h2><p>Patients by department</p></div></header>
+            <div class="department-chart-content">
+                <div class="donut-chart" style="background: conic-gradient(@string.Join(", ", departmentStops));"><div><strong>@Model.TotalPatients.ToString("N0")</strong><small>Total</small></div></div>
+                <div class="department-legend">
+                    @foreach (var department in Model.DepartmentDistribution.Select((item, index) => new { item, index }))
+                    {
+                        <div><i style="background:@departmentColors[department.index % departmentColors.Length]"></i><span>@department.item.Name</span><b>@department.item.Percentage%</b></div>
+                    }
+                    @if (!Model.DepartmentDistribution.Any()) { <small class="text-muted">No department patient data available.</small> }
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="overview-bottom-grid">
+        <article class="overview-panel top-doctors-panel">
+            <header class="overview-panel-header"><div><h2><span class="panel-title-icon orange-icon">♜</span> Top Doctors</h2><p>Most appointments this month</p></div><a asp-controller="Doctors" asp-action="Index">View All →</a></header>
+            <div class="overview-doctors">
+                @foreach (var doctor in Model.DashboardDoctors)
+                {
+                    <div class="overview-doctor"><img src="@doctor.PhotoUrl" alt="Portrait of @doctor.Name" /><div><strong>@doctor.Name</strong><small>@doctor.Specialty</small><span>♟ @doctor.AppointmentCount Appointments</span></div><em class="@(doctor.IsActive ? "active" : "inactive")">@(doctor.IsActive ? "Active" : "Inactive")</em></div>
+                }
+                @if (!Model.DashboardDoctors.Any()) { <div class="overview-empty">No doctor appointment data available.</div> }
+            </div>
+        </article>
+
+        <article class="overview-panel activity-panel">
+            <header class="overview-panel-header"><div><h2><span class="panel-title-icon blue-icon">⚡</span> Recent Activity</h2></div><a asp-controller="Operations" asp-action="Appointments">View All →</a></header>
+            <div class="activity-timeline">
+                @foreach (var activity in Model.RecentActivities)
+                {
+                    <div class="activity-item"><i class="activity-dot @activity.Type">@(activity.Type == "appointment" ? "✓" : activity.Type == "invoice" ? "$" : "♟")</i><div><strong>@activity.Title</strong><small>@activity.Detail · @activity.OccurredAt.ToString("MMM d, h:mm tt")</small></div></div>
+                }
+                @if (!Model.RecentActivities.Any()) { <div class="overview-empty">No recent activity available.</div> }
+            </div>
+        </article>
+    </section>
+</div>

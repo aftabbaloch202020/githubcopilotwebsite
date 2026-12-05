@@ -1,0 +1,28 @@
+@model IEnumerable<Department>
+@{ ViewData["Title"] = "Departments"; var departments = Model.ToList(); var totalDoctors = departments.Sum(x => x.Doctors.Count); var totalPatients = departments.Sum(x => x.Patients.Count); var activeDepartments = departments.Count(x => x.IsActive); }
+
+<div class="care-directory departments-directory">
+    <section class="care-hero departments-hero"><div class="care-hero-copy"><span class="care-hero-icon">▣</span><div><h1>Departments</h1><p>Organize services, providers, and patient care.</p></div></div><div class="care-date">▣ @DateTime.Today.ToString("MMM d, yyyy") <span>⌄</span></div></section>
+    <section class="care-stat-grid">
+        <div class="care-stat stat-blue"><span>♧</span><div><small>Total Departments</small><strong>@departments.Count</strong></div><b>Live</b></div>
+        <div class="care-stat stat-green"><span>♟</span><div><small>Total Doctors</small><strong>@totalDoctors</strong></div><b>Live</b></div>
+        <div class="care-stat stat-purple"><span>▣</span><div><small>Total Patients</small><strong>@totalPatients</strong></div><b>Live</b></div>
+        <div class="care-stat stat-orange"><span>▦</span><div><small>Active Departments</small><strong>@activeDepartments</strong></div><b>Live</b></div>
+    </section>
+    <section class="care-table-panel">
+        <header class="care-table-heading"><div><h2><span>▦</span> Departments List</h2><p>Manage hospital departments and their details.</p></div><div class="care-table-tools"><form asp-action="Index" method="get" class="care-search"><span class="search-glyph"></span><input name="search" value="@ViewBag.Search" placeholder="Search departments..." /></form><select class="care-select" data-care-status="#departmentsTable"><option value="">All Status</option><option value="Active">Active</option><option value="Inactive">Inactive</option></select><a asp-action="Create" class="care-primary-button">＋ Add Department</a></div></header>
+        <div class="table-responsive"><table id="departmentsTable" class="table care-table"><thead><tr><th>Department</th><th>Description</th><th>Doctors</th><th>Patients</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+        @foreach (var department in departments)
+        {
+            <tr data-status="@(department.IsActive ? "Active" : "Inactive")"><td><div class="care-name-cell"><span class="care-row-icon">✚</span><strong>@department.Name</strong></div></td><td>@(department.Description ?? $"{department.Name} clinical services")</td><td>@department.Doctors.Count</td><td>@department.Patients.Count</td><td><span class="care-status @(department.IsActive ? "care-active" : "care-inactive")"><i></i>@(department.IsActive ? "Active" : "Inactive")</span></td><td><div class="care-actions"><a asp-action="Edit" asp-route-id="@department.Id" class="care-outline-button">◉ View</a><a asp-action="Edit" asp-route-id="@department.Id" class="care-outline-button">✎ Edit</a></div></td></tr>
+        }
+        @if (!departments.Any()) { <tr><td colspan="6"><div class="care-empty">No departments found.</div></td></tr> }
+        </tbody></table></div>
+        <footer class="care-table-footer"><span>Showing <strong>1 to @departments.Count</strong> of @departments.Count departments</span><div class="care-pagination"><a>‹</a><a class="current">1</a><a>›</a></div></footer>
+    </section>
+</div>
+@section Scripts {
+<script>
+document.querySelector('[data-care-status="#departmentsTable"]')?.addEventListener('change', function () { document.querySelectorAll('#departmentsTable tbody tr[data-status]').forEach(row => row.hidden = this.value && row.dataset.status !== this.value); });
+</script>
+}

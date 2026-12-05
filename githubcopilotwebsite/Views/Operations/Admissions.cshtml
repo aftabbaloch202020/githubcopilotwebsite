@@ -1,0 +1,27 @@
+@model IEnumerable<Admission>
+@{ ViewData["Title"] = "Admissions"; var admissions = Model.ToList(); var current = admissions.Count(x => x.Status == AdmissionStatus.Admitted); var discharged = admissions.Count(x => x.Status == AdmissionStatus.Discharged); var averageStay = admissions.Where(x => x.DischargedAt.HasValue).Select(x => (x.DischargedAt!.Value - x.AdmittedAt).TotalDays).DefaultIfEmpty(0).Average(); }
+
+<div class="care-directory admissions-directory">
+    <section class="care-hero admissions-hero"><div class="care-hero-copy"><span class="care-hero-icon">▰</span><div><h1>Admissions</h1><p>Monitor current stays, wards, and discharge planning.</p></div></div><div class="care-date">▣ @DateTime.Today.ToString("MMM d, yyyy") <span>⌄</span></div></section>
+    <section class="care-stat-grid">
+        <div class="care-stat stat-blue"><span>▰</span><div><small>Current Admissions</small><strong>@current</strong></div><b>Live</b></div>
+        <div class="care-stat stat-green"><span>⇥</span><div><small>Discharged</small><strong>@discharged</strong></div><b>Live</b></div>
+        <div class="care-stat stat-orange"><span>◷</span><div><small>Average Stay</small><strong>@averageStay.ToString("0.0") days</strong></div><b>Live</b></div>
+        <div class="care-stat stat-purple"><span>▰</span><div><small>Total Bed Records</small><strong>@admissions.Count</strong></div><b>Live</b></div>
+    </section>
+    <section class="care-table-panel">
+        <header class="care-table-heading"><div><h2><span>▰</span> Patient Stays</h2><p>Admission and bed assignment overview.</p></div><div class="care-table-tools"><div class="care-search"><span class="search-glyph"></span><input id="admissionSearch" placeholder="Search patient..." /></div><select id="admissionStatus" class="care-select"><option value="">All Wards</option>@foreach (var ward in admissions.Select(x => x.Ward).Distinct().OrderBy(x => x)) { <option value="@ward">@ward</option> }</select><a asp-action="Admit" class="care-primary-button">＋ New Admission</a></div></header>
+        <div class="table-responsive"><table id="admissionsTable" class="table care-table"><thead><tr><th>Admission No.</th><th>Patient</th><th>Ward</th><th>Bed No.</th><th>Admission Date</th><th>Discharge Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+        @foreach (var admission in admissions)
+        {
+            <tr data-ward="@admission.Ward"><td class="care-record">ADM-@admission.Id.ToString("D4")</td><td><div class="care-name-cell"><span class="care-avatar">@admission.Patient.FirstName.FirstOrDefault()@admission.Patient.LastName.FirstOrDefault()</span><span><strong>@admission.Patient.FirstName @admission.Patient.LastName</strong><small>PID: @admission.Patient.MedicalRecordNumber</small></span></div></td><td>@admission.Ward</td><td>@admission.BedNumber</td><td>@admission.AdmittedAt.ToString("MMM d, yyyy")<small>@admission.AdmittedAt.ToString("h:mm tt")</small></td><td>@(admission.DischargedAt?.ToString("MMM d, yyyy") ?? "-")</td><td><span class="care-status @(admission.Status == AdmissionStatus.Admitted ? "care-active" : "care-discharged")"><i></i>@admission.Status</span></td><td><div class="care-actions"><a class="care-outline-button" asp-action="Admissions">◉ View</a>@if (admission.Status == AdmissionStatus.Admitted) { <form asp-action="Discharge" method="post"><input type="hidden" name="id" value="@admission.Id" /><button class="care-outline-button" type="submit">Actions⌄</button></form> }</div></td></tr>
+        }
+        @if (!admissions.Any()) { <tr><td colspan="8"><div class="care-empty">No admissions yet.</div></td></tr> }
+        </tbody></table></div><footer class="care-table-footer"><span>Showing <strong>1 to @admissions.Count</strong> of @admissions.Count admissions</span><div class="care-pagination"><a>‹</a><a class="current">1</a><a>›</a></div></footer>
+    </section>
+</div>
+@section Scripts {
+<script>
+const admissionSearch = document.getElementById('admissionSearch'), admissionStatus = document.getElementById('admissionStatus'); function filterAdmissions() { const q = (admissionSearch?.value || '').toLowerCase(); const ward = admissionStatus?.value || ''; document.querySelectorAll('#admissionsTable tbody tr[data-ward]').forEach(row => row.hidden = (q && !row.textContent.toLowerCase().includes(q)) || (ward && row.dataset.ward !== ward)); } admissionSearch?.addEventListener('input', filterAdmissions); admissionStatus?.addEventListener('change', filterAdmissions);
+</script>
+}

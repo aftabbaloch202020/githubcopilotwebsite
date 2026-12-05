@@ -1,0 +1,18 @@
+@model RegisterViewModel
+@{ ViewData["Title"] = "Register"; }
+<div class="auth-page">
+    <div class="auth-panel">
+        <div class="auth-brand"><span class="brand-mark"><span></span></span><strong>MediCare</strong></div>
+        <div class="auth-copy"><div class="eyebrow text-primary">Create account</div><h1>Join your care workspace</h1><p>Register securely to access MediCare hospital operations.</p></div>
+        <form asp-action="Register" method="post" class="auth-form">
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <div class="mb-3"><label asp-for="Email" class="form-label">Work email</label><input asp-for="Email" class="form-control" placeholder="you@hospital.com" autocomplete="email" /><span asp-validation-for="Email" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="Password" class="form-label">Password</label><input asp-for="Password" class="form-control" placeholder="At least 8 characters" autocomplete="new-password" /><span asp-validation-for="Password" class="text-danger"></span></div>
+            <div class="mb-4"><label asp-for="ConfirmPassword" class="form-label">Confirm password</label><input asp-for="ConfirmPassword" class="form-control" placeholder="Repeat your password" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword" class="text-danger"></span></div>
+            <button class="btn btn-primary w-100 auth-submit" type="submit">Create account <span>→</span></button>
+        </form>
+        <div class="auth-footer">Already registered? <a asp-action="Login">Sign in</a></div>
+    </div>
+    <div class="auth-showcase"><div class="showcase-orb orb-one"></div><div class="showcase-orb orb-two"></div><div class="showcase-content"><div class="showcase-tag"><span></span> Trusted care operations</div><h2>Every detail of care,<br /><em>beautifully connected.</em></h2><p>One calm, intelligent workspace for your patients, providers, and care teams.</p><div class="showcase-stat"><strong>24/7</strong><span>Care team visibility</span></div></div><div class="showcase-quote">“Better systems make room for better care.”</div></div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
